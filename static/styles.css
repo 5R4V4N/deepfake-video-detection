@@ -1,0 +1,359 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(135deg, #f6f9fc 0%, #eef2f7 100%);
+    color: #1a1f36;
+    min-height: 100vh;
+}
+
+header {
+    background-color: rgba(255, 255, 255, 0.95);
+    padding: 1.25rem 2rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+header h2 {
+    font-weight: 600;
+    font-size: 1.25rem;
+}
+
+header h2 span {
+    color: #635bff;
+}
+
+.container {
+    max-width: 900px;
+    margin: 3rem auto;
+    padding: 2.5rem;
+    background-color: rgba(255, 255, 255, 0.95);
+    border-radius: 16px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02), 0 1px 3px rgba(0, 0, 0, 0.03);
+}
+
+h1 {
+    font-size: 2rem;
+    margin-bottom: 2rem;
+    text-align: center;
+    color: #1a1f36;
+    font-weight: 700;
+}
+
+.input-selector {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 3rem;
+    justify-content: center;
+}
+
+.input-type-btn {
+    padding: 0.75rem 1.5rem;
+    border: 1px solid #e5e9f0;
+    border-radius: 12px;
+    background-color: white;
+    color: #1a1f36;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 0.95rem;
+}
+
+.input-type-btn.active {
+    background-color: #635bff;
+    color: white;
+    border-color: #635bff;
+}
+
+.input-type-btn:hover:not(.active) {
+    background-color: #f6f9fc;
+    border-color: #635bff;
+}
+
+.fancy-upload {
+    display: grid;
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+}
+
+.fancy-upload input[type="file"] {
+    display: none;
+}
+
+.fancy-upload label {
+    background-color: white;
+    color: #1a1f36;
+    padding: 1rem;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    border: 2px dashed #e5e9f0;
+    text-align: center;
+    transition: all 0.2s ease;
+}
+
+.fancy-upload label:hover {
+    border-color: #635bff;
+    background-color: #f6f9fc;
+}
+
+.fancy-upload button {
+    background-color: #635bff;
+    color: white;
+    padding: 1rem;
+    border: none;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-weight: 500;
+}
+
+.fancy-upload button:hover {
+    background-color: #524deb;
+    transform: translateY(-1px);
+}
+
+.processing-container {
+    margin: 2rem 0;
+    text-align: center;
+}
+
+.progress-container {
+    margin-bottom: 2rem;
+}
+
+.progress-bar {
+    height: 8px;
+    background: #f6f9fc;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 1rem;
+}
+
+.progress {
+    height: 100%;
+    background: linear-gradient(to right, #635bff, #8b85ff);
+    width: 0%;
+    transition: width 0.3s ease;
+}
+
+.progress-text {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.result-container {
+    margin-top: 3rem;
+    padding: 2rem;
+    background: #f6f9fc;
+    border-radius: 16px;
+    border: 1px solid #e5e9f0;
+}
+
+.result-container h2 {
+    font-size: 1.4rem;
+    margin-bottom: 1.5rem;
+    color: #333;
+}
+
+.probability-bar {
+    height: 20px;
+    background: #f1f1f1;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 1rem 0;
+}
+
+.probability-bar .bar {
+    height: 100%;
+    background: linear-gradient(to right, #00b894, #fdcb6e, #d63031);
+    transition: width 0.3s ease;
+}
+
+.probability-value {
+    font-size: 3rem;
+    font-weight: 700;
+    color: #1a1f36;
+    text-align: center;
+    margin-top: 1.5rem;
+}
+
+.export-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 3rem;
+}
+
+.export-buttons button {
+    background-color: white;
+    color: #1a1f36;
+    border: 1px solid #e5e9f0;
+    padding: 0.75rem 1.5rem;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-weight: 500;
+}
+
+.export-buttons button:hover {
+    border-color: #635bff;
+    background-color: #f6f9fc;
+}
+
+.flash-messages {
+    margin-bottom: 1.5rem;
+}
+
+.flash-message {
+    background-color: #fee2e2;
+    color: #991b1b;
+    padding: 1rem;
+    border-radius: 12px;
+    margin-bottom: 1rem;
+    text-align: center;
+    border: 1px solid #fecaca;
+}
+
+.error-container {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    background: #fee2e2;
+    border: 1px solid #fecaca;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.error-message {
+    color: #991b1b;
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+.classification {
+    font-size: 2.25rem;
+    font-weight: 700;
+    text-align: center;
+    margin: 2rem 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.classification-text {
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.classification-icon {
+    font-size: 2rem;
+}
+
+.confidence-text {
+    text-align: center;
+    color: #64748b;
+    margin-top: 1rem;
+    font-size: 1rem;
+}
+
+.metrics-container {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    background: #1a1f36;
+    border-radius: 8px;
+    color: #fff;
+    font-family: monospace;
+}
+
+.metrics-container h3 {
+    text-align: left;
+    color: #fff;
+    font-size: 1rem;
+    margin-bottom: 1rem;
+    font-weight: normal;
+}
+
+.metrics-table {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.metrics-table table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    white-space: pre;
+}
+
+.metrics-table th,
+.metrics-table td {
+    text-align: right;
+    padding: 0.25rem 1rem;
+    font-weight: normal;
+}
+
+.metrics-table th:first-child,
+.metrics-table td:first-child {
+    text-align: left;
+    padding-left: 0;
+}
+
+.metrics-table thead th {
+    color: #fff;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.metrics-table tbody tr:first-child td {
+    padding-top: 0.5rem;
+}
+
+.accuracy-row {
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.accuracy-row td {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+}
+
+.accuracy-row td[colspan="3"] {
+    text-align: right;
+}
+
+.image-upload-container,
+.video-upload-container {
+    margin-bottom: 2rem;
+}
+
+.stage-indicator {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-bottom: 1.5rem;
+}
+
+.stage {
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    background-color: #f6f9fc;
+    color: #1a1f36;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+}
+
+.stage.active {
+    background-color: #635bff;
+    color: white;
+}

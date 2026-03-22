@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deepfake Detection</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <style>
+        .correlation-matrix {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .correlation-matrix h3 {
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 1.2em;
+        }
+
+        .correlation-matrix table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .correlation-matrix th,
+        .correlation-matrix td {
+            padding: 8px;
+            text-align: center;
+            border: 1px solid #dee2e6;
+        }
+
+        .correlation-matrix th {
+            background-color: #e9ecef;
+            font-weight: 600;
+        }
+
+        .correlation-matrix td {
+            transition: background-color 0.3s ease;
+        }
+
+        .correlation-matrix td:first-child {
+            font-weight: 600;
+            background-color: #e9ecef;
+        }
+
+        .correlation-matrix td:hover {
+            background-color: #e9ecef;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h2><span>HYBRID</span> DEEPFAKE DETECTION</h2>
+    </header>
+
+    <div class="container">
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for message in messages %}
+                        <div class="flash-message">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <h1>Hybrid Deep Learning Approach for Deepfake Video Detection using Feature Fusion</h1>
+        
+        <div class="input-selector">
+            <button class="input-type-btn active" data-type="image">Upload Images</button>
+            <button class="input-type-btn" data-type="video">Upload Video</button>
+        </div>
+
+        <form id="upload-form" action="/detect" method="post" enctype="multipart/form-data" class="fancy-upload">
+            <input type="hidden" name="input_type" value="image">
+            
+            <div class="image-upload-container">
+                <label for="file-upload"><i class="fas fa-upload"></i> Choose Images</label>
+                <input id="file-upload" type="file" name="directory" accept="image/*" multiple required>
+            </div>
+            
+            <div class="video-upload-container" style="display: none;">
+                <label for="video-upload"><i class="fas fa-video"></i> Choose Video</label>
+                <input id="video-upload" type="file" name="video" accept="video/*" required>
+            </div>
+            
+            <button type="submit"><i class="fas fa-search"></i> Analyze</button>
+        </form>
+
+        {% if processing %}
+            <div class="processing-container">
+                <div class="progress-container" id="progress-container">
+                    <div class="stage-indicator" id="stage-indicator">
+                        {% if input_type == 'video' %}
+                            <span class="stage" id="extracting-stage">Extracting Faces</span>
+                            <span class="stage" id="analyzing-stage">Analyzing Faces</span>
+                        {% else %}
+                            <span class="stage active">Analyzing Images</span>
+                        {% endif %}
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress" id="progress-bar"></div>
+                    </div>
+                    <div class="progress-text">
+                        <span id="progress-text">0%</span>
+                        <span id="processed-count">0/0 images processed</span>
+                    </div>
+                </div>
+                <div class="result-container" id="result-container" style="display: none;">
+                    <h2>Analysis Result</h2>
+                    <div class="classification" id="classification">
+                        <span class="classification-text" id="classification-text"></span>
+                        <span class="classification-icon" id="classification-icon"></span>
+                    </div>
+                    <div class="probability-bar">
+                        <div class="bar" id="result-bar"></div>
+                    </div>
+                    <div class="probability-value" id="result-value"></div>
+                    <div class="confidence-text" id="confidence-text"></div>
+                    <div class="metrics-container" id="metrics-container" style="display: none;">
+                        <h3>Classification Report</h3>
+                        <div class="metrics-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th></th>
+                                        <th>precision</th>
+                                        <th>recall</th>
+                                        <th>f1-score</th>
+                                        <th>support</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>0</td>
+                                        <td id="class-0-precision">-</td>
+                                        <td id="class-0-recall">-</td>
+                                        <td id="class-0-f1">-</td>
+                                        <td id="class-0-support">-</td>
+                                    </tr>
+                                    <tr>
+                                        <td>1</td>
+                                        <td id="class-1-precision">-</td>
+                                        <td id="class-1-recall">-</td>
+                                        <td id="class-1-f1">-</td>
+                                        <td id="class-1-support">-</td>
+                                    </tr>
+                                    <tr class="accuracy-row">
+                                        <td>accuracy</td>
+                                        <td colspan="3" id="accuracy-value">-</td>
+                                        <td id="total-support">-</td>
+                                    </tr>
+                                    <tr>
+                                        <td>macro avg</td>
+                                        <td id="macro-precision">-</td>
+                                        <td id="macro-recall">-</td>
+                                        <td id="macro-f1">-</td>
+                                        <td id="macro-support">-</td>
+                                    </tr>
+                                    <tr>
+                                        <td>weighted avg</td>
+                                        <td id="weighted-precision">-</td>
+                                        <td id="weighted-recall">-</td>
+                                        <td id="weighted-f1">-</td>
+                                        <td id="weighted-support">-</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="correlation-matrix">
+                            <h3>Correlation Matrix</h3>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th></th>
+                                        <th>precision</th>
+                                        <th>recall</th>
+                                        <th>f1-score</th>
+                                        <th>support</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>precision</td>
+                                        <td id="corr-precision-precision">-</td>
+                                        <td id="corr-precision-recall">-</td>
+                                        <td id="corr-precision-f1">-</td>
+                                        <td id="corr-precision-support">-</td>
+                                    </tr>
+                                    <tr>
+                                        <td>recall</td>
+                                        <td id="corr-recall-precision">-</td>
+                                        <td id="corr-recall-recall">-</td>
+                                        <td id="corr-recall-f1">-</td>
+                                        <td id="corr-recall-support">-</td>
+                                    </tr>
+                                    <tr>
+                                        <td>f1-score</td>
+                                        <td id="corr-f1-precision">-</td>
+                                        <td id="corr-f1-recall">-</td>
+                                        <td id="corr-f1-f1">-</td>
+                                        <td id="corr-f1-support">-</td>
+                                    </tr>
+                                    <tr>
+                                        <td>support</td>
+                                        <td id="corr-support-precision">-</td>
+                                        <td id="corr-support-recall">-</td>
+                                        <td id="corr-support-f1">-</td>
+                                        <td id="corr-support-support">-</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="error-container" id="error-container" style="display: none;">
+                    <div class="error-message" id="error-message"></div>
+                </div>
+            </div>
+
+            <script>
+                let retryCount = 0;
+                const maxRetries = 5;
+                const retryDelay = 2000;
+                const FAKE_THRESHOLD = 60;
+                const UNCERTAIN_THRESHOLD = 10;
+
+                function getClassification(probability) {
+                    const distanceFromThreshold = Math.abs(probability - FAKE_THRESHOLD);
+                    
+                    if (distanceFromThreshold <= UNCERTAIN_THRESHOLD) {
+                        return {
+                            text: 'UNCERTAIN',
+                            icon: '❓',
+                            color: '#fdcb6e'
+                        };
+                    } else if (probability >= FAKE_THRESHOLD) {
+                        return {
+                            text: 'FAKE',
+                            icon: '❌',
+                            color: '#d63031'
+                        };
+                    } else {
+                        return {
+                            text: 'REAL',
+                            icon: '✅',
+                            color: '#00b894'
+                        };
+                    }
+                }
+
+                function showError(message) {
+                    document.getElementById('progress-container').style.display = 'none';
+                    document.getElementById('error-container').style.display = 'block';
+                    document.getElementById('error-message').textContent = message;
+                }
+
+                function updateProgress() {
+                    fetch('/status')
+                        .then(response => response.json())
+                        .then(data => {
+                            console.log('Status update:', data);
+                            
+                            if (data.is_processing) {
+                                const progress = Math.min(100, Math.round(data.progress));
+                                document.getElementById('progress-bar').style.width = progress + '%';
+                                document.getElementById('progress-text').textContent = progress + '%';
+                                
+                                if (data.total_images > 0) {
+                                    document.getElementById('processed-count').textContent = 
+                                        data.processed_images + '/' + data.total_images + ' images processed';
+                                }
+                                
+                                if (data.current_stage === 'extracting_faces') {
+                                    document.getElementById('extracting-stage').classList.add('active');
+                                    document.getElementById('analyzing-stage').classList.remove('active');
+                                } else if (data.current_stage === 'analyzing_faces') {
+                                    document.getElementById('extracting-stage').classList.remove('active');
+                                    document.getElementById('analyzing-stage').classList.add('active');
+                                }
+                                
+                                setTimeout(updateProgress, 1000);
+                            } else if (data.result !== null) {
+                                console.log('Processing complete, showing results:', data.result);
+                                
+                                const progressContainer = document.getElementById('progress-container');
+                                const resultContainer = document.getElementById('result-container');
+                                const metricsContainer = document.getElementById('metrics-container');
+                                
+                                if (progressContainer) progressContainer.style.display = 'none';
+                                if (resultContainer) {
+                                    resultContainer.style.display = 'block';
+                                    
+                                    const probability = data.result;
+                                    const classification = getClassification(probability);
+                                    
+                                    const resultBar = document.getElementById('result-bar');
+                                    const resultValue = document.getElementById('result-value');
+                                    const classificationText = document.getElementById('classification-text');
+                                    const classificationIcon = document.getElementById('classification-icon');
+                                    const confidenceText = document.getElementById('confidence-text');
+                                    
+                                    if (resultBar) resultBar.style.width = probability + '%';
+                                    if (resultValue) resultValue.textContent = probability + '%';
+                                    if (classificationText) classificationText.textContent = classification.text;
+                                    if (classificationIcon) classificationIcon.textContent = classification.icon;
+                                    if (classification) classification.style.color = classification.color;
+                                    
+                                    const distanceFromThreshold = Math.abs(probability - FAKE_THRESHOLD);
+                                    const confidence = Math.min(100, Math.round((distanceFromThreshold / (100 - FAKE_THRESHOLD)) * 100));
+                                    if (confidenceText) confidenceText.textContent = `Confidence: ${Math.round(confidence)}%`;
+
+                                    if (data.metrics) {
+                                        console.log('Metrics data received:', data.metrics);
+                                        if (metricsContainer) {
+                                            metricsContainer.style.display = 'block';
+                                            console.log('Metrics container is now visible');
+                                            
+                                            if (data.metrics.correlation) {
+                                                console.log('Correlation data:', data.metrics.correlation);
+                                                const correlation = data.metrics.correlation;
+                                                const metrics = ['precision', 'recall', 'f1-score', 'support'];
+                                                
+                                                metrics.forEach(metric1 => {
+                                                    metrics.forEach(metric2 => {
+                                                        const cellId = `corr-${metric1}-${metric2}`;
+                                                        const cell = document.getElementById(cellId);
+                                                        if (cell) {
+                                                            const value = correlation[metric1][metric2];
+                                                            cell.textContent = value.toFixed(2);
+                                                            cell.style.backgroundColor = getCorrelationColor(value);
+                                                            console.log(`Updated cell ${cellId} with value ${value}`);
+                                                        } else {
+                                                            console.warn(`Cell not found: ${cellId}`);
+                                                        }
+                                                    });
+                                                });
+                                            } else {
+                                                console.warn('No correlation data found in metrics');
+                                            }
+                                        } else {
+                                            console.error('Metrics container element not found');
+                                        }
+                                    } else {
+                                        console.warn('No metrics data received');
+                                    }
+                                }
+                            }
+                        });
+                }
+
+                const uploadForm = document.getElementById('upload-form');
+                if (uploadForm) {
+                    uploadForm.addEventListener('submit', function() {
+                        document.getElementById('progress-container').style.display = 'block';
+                        document.getElementById('error-container').style.display = 'none';
+                        document.getElementById('result-container').style.display = 'none';
+                    });
+                }
+
+                if (document.getElementById('progress-container') && 
+                    document.getElementById('progress-container').style.display !== 'none') {
+                    updateProgress();
+                }
+
+                function getCorrelationColor(value) {
+                    const hue = value > 0 ? 120 : 0;
+                    const saturation = Math.abs(value) * 100;
+                    const lightness = 90 - (Math.abs(value) * 40);
+                    return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+                }
+            </script>
+        {% endif %}
+
+        <div class="export-buttons">
+            <button onclick="window.location.href='/export/csv'">Export CSV</button>
+            <button onclick="window.location.href='/export/png'">Export PNG</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputTypeBtns = document.querySelectorAll('.input-type-btn');
+            const imageContainer = document.querySelector('.image-upload-container');
+            const videoContainer = document.querySelector('.video-upload-container');
+            const form = document.getElementById('upload-form');
+            const inputTypeInput = form.querySelector('input[name="input_type"]');
+
+            inputTypeBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    inputTypeBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+
+                    const type = this.dataset.type;
+                    inputTypeInput.value = type;
+
+                    if (type === 'image') {
+                        imageContainer.style.display = 'block';
+                        videoContainer.style.display = 'none';
+                        document.getElementById('file-upload').required = true;
+                        document.getElementById('video-upload').required = false;
+                    } else {
+                        imageContainer.style.display = 'none';
+                        videoContainer.style.display = 'block';
+                        document.getElementById('file-upload').required = false;
+                        document.getElementById('video-upload').required = true;
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
